@@ -62,10 +62,6 @@ function OffersPage() {
         {/* Dynamic States */}
         {isLoading ? (
           <div className="space-y-8">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-6 h-6 border-2 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
-              <span className="text-xs font-black uppercase tracking-widest text-slate-400">Loading active events...</span>
-            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {[1, 2, 3, 4].map((n) => (
                 <div key={n} className="bg-white rounded-[2.5rem] overflow-hidden border border-slate-100 shadow-md p-6 space-y-4 animate-pulse">

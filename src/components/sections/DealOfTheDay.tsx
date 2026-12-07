@@ -64,9 +64,19 @@ export function DealOfTheDay() {
   const t = useCountdown(targetDateIso);
 
   if (isLoading) return (
-    <div className="py-20 flex justify-center">
-      <Loader2 className="w-8 h-8 text-cyan-500 animate-spin" />
-    </div>
+    <section className="relative py-14">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="rounded-[2.5rem] bg-slate-100 border border-slate-200/70 p-8 sm:p-12 animate-pulse">
+          <div className="h-4 w-32 rounded-full bg-slate-200" />
+          <div className="mt-4 h-8 w-64 rounded-lg bg-slate-200" />
+          <div className="mt-6 grid grid-cols-4 gap-3 max-w-sm">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-16 rounded-2xl bg-slate-200" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   );
 
   if (!activeOffer) return null;

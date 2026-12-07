@@ -38,9 +38,15 @@ export function Reviews() {
 
   if (isLoading) {
     return (
-      <div className="py-20 flex flex-col items-center justify-center gap-4">
-        <Loader2 className="w-10 h-10 text-cyan-500 animate-spin" />
-      </div>
+      <section id="reviews" className="relative py-16 bg-gradient-to-b from-secondary/30 to-background">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="rounded-3xl bg-slate-100 border border-slate-200/70 p-8 sm:p-12 animate-pulse space-y-4">
+            <div className="h-4 w-28 rounded-full bg-slate-200" />
+            <div className="h-6 w-3/4 rounded-lg bg-slate-200" />
+            <div className="h-4 w-1/2 rounded-lg bg-slate-200" />
+          </div>
+        </div>
+      </section>
     );
   }
 
