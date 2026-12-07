@@ -44,7 +44,7 @@ export function ProductCard({ p, index = 0 }: { p: any; index?: number }) {
       to="/product/$productSlug"
       params={{ productSlug: slug }}
       className="group relative rounded-3xl bg-card border border-border/60 overflow-hidden shadow-soft hover:shadow-elevated hover:-translate-y-1 transition-transform duration-200 animate-fade-up block"
-      style={{ animationDelay: `${index * 60}ms` }}
+      style={{ animationDelay: `${Math.min(index, 7) * 40}ms` }}
     >
       {/* Image */}
       <div className="relative aspect-square bg-gradient-to-br from-secondary via-background to-accent overflow-hidden">
@@ -52,7 +52,11 @@ export function ProductCard({ p, index = 0 }: { p: any; index?: number }) {
         {image ? (
           <img 
             src={image} 
-            alt={p.name} 
+            alt={p.name}
+            width={600}
+            height={600}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" 
           />
         ) : (
@@ -92,5 +96,22 @@ export function ProductCard({ p, index = 0 }: { p: any; index?: number }) {
         </div>
       </div>
     </Link>
+  );
+}
+
+export function ProductCardSkeleton() {
+  return (
+    <div className="rounded-3xl bg-card border border-border/60 overflow-hidden shadow-soft animate-pulse">
+      <div className="aspect-square bg-slate-200/80" />
+      <div className="p-3.5 space-y-2.5">
+        <div className="h-2.5 w-16 rounded-full bg-slate-200" />
+        <div className="space-y-1.5 min-h-[2.5rem]">
+          <div className="h-3.5 w-full rounded-md bg-slate-200" />
+          <div className="h-3.5 w-2/3 rounded-md bg-slate-200" />
+        </div>
+        <div className="h-4 w-24 rounded-md bg-slate-200" />
+        <div className="mt-3 w-full h-10 rounded-xl bg-slate-200" />
+      </div>
+    </div>
   );
 }

@@ -64,7 +64,7 @@ export function HeroSlider() {
       setIsLoading(true);
     }
     try {
-      const data = await query("SELECT * FROM offers WHERE is_active = 1 AND id IS NOT NULL ORDER BY id DESC");
+      const data = await query("SELECT * FROM offers WHERE is_active = 1 AND id IS NOT NULL ORDER BY id DESC LIMIT 5");
 
       const validOffers = (data || []).filter((offer: any) => offer.id);
       if (validOffers.length > 0) {
@@ -165,7 +165,12 @@ export function HeroSlider() {
                 {/* Background image */}
                 <img
                   src={s.image}
-                  alt=""
+                  alt={s.title || ""}
+                  width={1400}
+                  height={560}
+                  fetchPriority={i === 0 ? "high" : undefined}
+                  loading={i === 0 ? undefined : "lazy"}
+                  decoding={i === 0 ? "sync" : "async"}
                   className={`absolute inset-0 w-full h-full object-cover transition-transform duration-[8000ms] ease-out ${active ? "scale-110" : "scale-100"}`}
                 />
 

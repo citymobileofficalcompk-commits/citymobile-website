@@ -10,6 +10,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { query, insertRow, updateRow, deleteRow } from '@/lib/turso';
+import { compressAndUploadImage, isBase64DataUrl } from '@/lib/image-upload';
 import { toast } from 'sonner';
 
 export const Route = createFileRoute('/admin/offers')({
@@ -291,14 +292,9 @@ function OfferModal({ isOpen, onClose, offer, onSuccess, hasProductIdsCol = true
       let finalImageUrl = formData.image_url;
 
       if (formData.image_url instanceof File) {
-        const file = formData.image_url;
-        const reader = new FileReader();
-        const base64Promise = new Promise<string>((resolve, reject) => {
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = (err) => reject(err);
-        });
-        reader.readAsDataURL(file);
-        finalImageUrl = await base64Promise;
+        finalImageUrl = await compressAndUploadImage(formData.image_url, 'hero', 'offers');
+      } else if (typeof finalImageUrl === 'string' && isBase64DataUrl(finalImageUrl)) {
+        throw new Error('Base64 data URLs are not allowed. Please upload an image file or paste an HTTPS URL.');
       }
 
       const generateUUID = () => {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ProductCard } from "../ProductCard";
+import { ProductCard, ProductCardSkeleton } from "../ProductCard";
 import { SectionHeader } from "./Categories";
-import { query } from "@/lib/turso";
+import { query, PRODUCT_CARD_COLUMNS } from "@/lib/turso";
 import { Loader2 } from "lucide-react";
 
 export function FeaturedProducts() {
@@ -15,8 +15,8 @@ export function FeaturedProducts() {
       try {
         // Query bestsellers and premium picks in parallel with strict safety
         const [bestData, premData] = await Promise.all([
-          query('SELECT * FROM products WHERE is_active = 1 AND is_bestseller = 1 ORDER BY created_at DESC LIMIT 8'),
-          query('SELECT * FROM products WHERE is_active = 1 AND is_premium = 1 ORDER BY created_at DESC LIMIT 8')
+          query(`SELECT ${PRODUCT_CARD_COLUMNS} FROM products WHERE is_active = 1 AND is_bestseller = 1 ORDER BY created_at DESC LIMIT 8`),
+          query(`SELECT ${PRODUCT_CARD_COLUMNS} FROM products WHERE is_active = 1 AND is_premium = 1 ORDER BY created_at DESC LIMIT 8`)
         ]);
 
         setBestsellers(bestData || []);
@@ -36,10 +36,24 @@ export function FeaturedProducts() {
 
   if (isLoading) {
     return (
-      <div className="py-20 flex flex-col items-center justify-center gap-4">
-        <Loader2 className="w-10 h-10 text-cyan-500 animate-spin" />
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Refreshing Inventory...</p>
-      </div>
+      <section className="relative py-14 bg-gradient-to-b from-background to-secondary/30">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionHeader eyebrow="Must Have" title="Best Sellers" subtitle="Most popular devices this month" link="View All" to="/products" search={{ filter: "bestsellers" }} />
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
+          </div>
+          <div className="mt-20">
+            <SectionHeader eyebrow="Elite Selection" title="Premium Picks" subtitle="The highest quality accessories" link="View All" to="/products" search={{ filter: "premium" }} />
+            <div className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     );
   }
 

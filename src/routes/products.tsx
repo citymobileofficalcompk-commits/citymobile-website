@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProductCard } from "@/components/ProductCard";
-import { query } from "@/lib/turso";
+import { ProductCard, ProductCardSkeleton } from "@/components/ProductCard";
+import { query, PRODUCT_CARD_COLUMNS } from "@/lib/turso";
 import { useState, useRef, useEffect } from "react";
 import { Search, X, Loader2, Package, SlidersHorizontal, Sparkles, Tag, Clock, Check } from "lucide-react";
 import * as Icons from "lucide-react";
@@ -32,6 +32,8 @@ function ProductsPage() {
   const [active, setActive] = useState<string>(initialCat ?? "all");
   const [filter, setFilter] = useState<FilterMode>("all");
   const [products, setProducts] = useState<any[]>([]);
+  const [limit, setLimit] = useState(24);
+  const [hasMore, setHasMore] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const tabsRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +42,7 @@ function ProductsPage() {
     async function fetchProducts() {
       setIsLoading(true);
       
-      let sql = "SELECT * FROM products WHERE is_active = 1";
+      let sql = `SELECT ${PRODUCT_CARD_COLUMNS} FROM products WHERE is_active = 1`;
       const params: any[] = [];
       
       if (urlFilter === "bestsellers") {
@@ -115,20 +117,29 @@ function ProductsPage() {
         sql += " AND discounted_price IS NOT NULL";
       }
       
-      sql += " ORDER BY created_at DESC";
-      
+      sql += " ORDER BY created_at DESC LIMIT ?";
+      params.push(limit + 1);
+
       try {
         const data = await query(sql, params);
         if (!cancelled) {
-          setProducts(data || []);
+          const rows = data || [];
+          setHasMore(rows.length > limit);
+          setProducts(rows.slice(0, limit));
           setIsLoading(false);
         }
       } catch (err) {
         console.error("Failed to query products:", err);
+        if (!cancelled) setIsLoading(false);
       }
     }
-    const timer = setTimeout(fetchProducts, 200);
+    const delay = queryVal.trim() ? 200 : 0;
+    const timer = setTimeout(fetchProducts, delay);
     return () => { cancelled = true; clearTimeout(timer); };
+  }, [active, queryVal, filter, urlFilter, limit]);
+
+  useEffect(() => {
+    setLimit(24);
   }, [active, queryVal, filter, urlFilter]);
 
   useEffect(() => {
@@ -244,9 +255,10 @@ function ProductsPage() {
         </div>
 
         {isLoading ? (
-          <div className="py-32 flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-cyan-500 animate-spin" />
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Loading...</p>
+          <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductCardSkeleton key={i} />
+            ))}
           </div>
         ) : (
           <div className="mt-8">
@@ -257,11 +269,24 @@ function ProductsPage() {
             </div>
 
             {products.length > 0 ? (
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {products.map((p, i) => (
-                  <ProductCard key={p.id} p={p} index={i} />
-                ))}
-              </div>
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {products.map((p, i) => (
+                    <ProductCard key={p.id} p={p} index={i} />
+                  ))}
+                </div>
+                {hasMore && (
+                  <div className="mt-10 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setLimit((prev) => prev + 24)}
+                      className="px-8 py-3.5 rounded-2xl bg-[#001C4B] text-white text-xs font-black uppercase tracking-widest hover:bg-cyan-600 transition-colors shadow-soft"
+                    >
+                      Load More Products
+                    </button>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="mt-6 rounded-[2.5rem] bg-slate-50 border border-slate-100 p-16 text-center flex flex-col items-center gap-4">
                 <div className="w-16 h-16 rounded-3xl bg-white flex items-center justify-center shadow-soft">

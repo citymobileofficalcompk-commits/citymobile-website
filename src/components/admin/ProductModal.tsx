@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { insertRow, updateRow } from '@/lib/turso';
+import { compressAndUploadImage, isBase64DataUrl, isValidHttpUrl } from '@/lib/image-upload';
 import { toast } from 'sonner';
 
 import { useRouter } from '@tanstack/react-router';
@@ -42,6 +43,8 @@ export function ProductModal({ isOpen, onClose, product, onSuccess }: ProductMod
     images: [] as string[]
   });
   const [newFiles, setNewFiles] = useState<File[]>([]);
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [previewError, setPreviewError] = useState(false);
   const [specs, setSpecs] = useState<{ key: string; value: string }[]>([{ key: '', value: '' }]);
   const [highlights, setHighlights] = useState(['']);
   const [features, setFeatures] = useState(['']);
@@ -104,20 +107,14 @@ export function ProductModal({ isOpen, onClose, product, onSuccess }: ProductMod
         return acc;
       }, {});
 
-      // 2. Handle Image Uploads for new files
+      // 2. Compress to WebP & upload new files to GitHub/jsDelivr CDN
       const newImageUrls = await Promise.all(
-        newFiles.map(async (file) => {
-          const reader = new FileReader();
-          const base64Promise = new Promise<string>((resolve, reject) => {
-            reader.onload = () => resolve(reader.result as string);
-            reader.onerror = (err) => reject(err);
-          });
-          reader.readAsDataURL(file);
-          return await base64Promise;
-        })
+        newFiles.map((file) => compressAndUploadImage(file, 'product', 'products'))
       );
 
-      const finalImageUrls = [...formData.images, ...newImageUrls];
+      const finalImageUrls = [...formData.images, ...newImageUrls].filter(
+        (url) => url && typeof url === 'string' && !isBase64DataUrl(url)
+      );
 
       const payload: any = {
         name: formData.name,
@@ -318,9 +315,63 @@ export function ProductModal({ isOpen, onClose, product, onSuccess }: ProductMod
                 ))}
                 <label className="aspect-square rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center gap-2 hover:border-cyan-400 hover:bg-cyan-50 transition-all cursor-pointer">
                   <Upload className="w-6 h-6 text-slate-300" />
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Upload</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Upload WebP</span>
                   <input type="file" multiple accept="image/*" onChange={handleFileChange} className="hidden" />
                 </label>
+              </div>
+
+              {/* Direct Image URL Input with Live Preview */}
+              <div className="mt-4 space-y-2">
+                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">
+                  Or Paste Direct Image URL (HTTPS)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={imageUrlInput}
+                    onChange={(e) => {
+                      setImageUrlInput(e.target.value);
+                      setPreviewError(false);
+                    }}
+                    placeholder="https://cdn.jsdelivr.net/gh/..."
+                    className="flex-1 px-4 py-3 bg-slate-50 rounded-xl text-xs border border-transparent focus:border-cyan-400 focus:bg-white transition-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const trimmed = imageUrlInput.trim();
+                      if (!isValidHttpUrl(trimmed)) {
+                        toast.error('Please enter a valid HTTP/HTTPS image URL.');
+                        return;
+                      }
+                      setFormData({ ...formData, images: [...formData.images, trimmed] });
+                      setImageUrlInput('');
+                      setPreviewError(false);
+                    }}
+                    className="px-4 py-3 rounded-xl bg-[#001C4B] text-white text-xs font-bold hover:bg-cyan-600 transition-colors"
+                  >
+                    Add URL
+                  </button>
+                </div>
+                {imageUrlInput.trim() && isValidHttpUrl(imageUrlInput) && (
+                  <div className="flex items-center gap-3 p-2 bg-slate-50 rounded-xl border border-slate-100">
+                    {!previewError ? (
+                      <img
+                        src={imageUrlInput.trim()}
+                        alt="URL preview"
+                        className="w-12 h-12 rounded-lg object-cover bg-white"
+                        onError={() => setPreviewError(true)}
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-red-50 text-red-400 flex items-center justify-center text-[10px] font-bold">
+                        Broken
+                      </div>
+                    )}
+                    <span className="text-xs text-slate-500 truncate">
+                      {previewError ? 'Image failed to load — check URL' : 'Live preview ready'}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
