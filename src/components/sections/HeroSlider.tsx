@@ -129,12 +129,12 @@ export function HeroSlider() {
     return (
       <section className="relative pt-20 pb-6 overflow-hidden">
         <div className="mx-auto max-w-6xl px-3 sm:px-4">
-          <div className="relative h-[380px] xs:h-[420px] sm:h-[520px] md:h-[560px] rounded-2xl sm:rounded-[28px] overflow-hidden bg-slate-900 animate-pulse flex items-end p-6 sm:p-12 border border-white/5">
+          <div className="relative h-[380px] xs:h-[420px] sm:h-[520px] md:h-[560px] rounded-2xl sm:rounded-[28px] overflow-hidden bg-slate-200 animate-pulse flex items-end p-6 sm:p-12 border border-slate-200/70">
             <div className="space-y-4 max-w-xl w-full">
-              <div className="h-6 w-32 bg-white/10 rounded-full"></div>
-              <div className="h-4 w-48 bg-white/15 rounded"></div>
-              <div className="h-12 w-3/4 sm:w-96 bg-white/20 rounded"></div>
-              <div className="h-10 w-36 bg-white/25 rounded-2xl"></div>
+              <div className="h-6 w-32 bg-slate-300 rounded-full"></div>
+              <div className="h-4 w-48 bg-slate-300 rounded"></div>
+              <div className="h-12 w-3/4 sm:w-96 bg-slate-300 rounded"></div>
+              <div className="h-10 w-36 bg-slate-300 rounded-2xl"></div>
             </div>
           </div>
         </div>
